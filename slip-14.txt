@@ -1,0 +1,62 @@
+==================================================
+SLIP 14 - BIG DATA
+==================================================
+
+1. Write Hadoop shell commands to do the following:
+a. Create a new file called file1.txt in HDFS.
+hdfs dfs -touchz /file1.txt
+
+b. Copy file1.txt to a new file called file2.txt.
+hdfs dfs -cp /file1.txt /file2.txt
+
+c. Copy file2.txt to a new directory called copydir.
+hdfs dfs -mkdir /copydir
+hdfs dfs -cp /file2.txt /copydir/
+
+d. Verify the file contents in copydir.
+hdfs dfs -ls /copydir
+hdfs dfs -cat /copydir/file2.txt
+
+
+2. Consider a book txt file. Write a Map Reduce program to display word count in sorted order.
+from mrjob.job import MRJob
+
+class WordCount(MRJob):
+    def mapper(self, _, line):
+        words = line.split()
+        for word in words:
+            yield word.lower(), 1
+
+    def reducer(self, word, counts):
+        yield word, sum(counts)
+
+if __name__ == '__main__':
+    WordCount.run()
+
+
+3. Solve the following using Pig:
+Consider the Movie.csv file in the format (Movie_id, M_title, Release_year, Votes, score). Write PIG script for the following:
+
+a. Load the file "Movie.csv".
+movie = LOAD 'Movie.csv' USING PigStorage(',')
+AS (Movie_id:int, M_title:chararray, Release_year:int, Votes:int, score:float);
+DUMP movie;
+
+b. Dump the titles of movies that have more than 100 votes.
+high_votes = FILTER movie BY Votes > 100;
+result = FOREACH high_votes GENERATE M_title;
+DUMP result;
+
+c. Dump the title and votes of movies made in year 2020.
+movies_2020 = FILTER movie BY Release_year == 2020;
+result = FOREACH movies_2020 GENERATE M_title, Votes;
+DUMP result;
+
+d. Display the votes and score of the movie "Bhoot".
+bhoot = FILTER movie BY M_title == 'Bhoot';
+result = FOREACH bhoot GENERATE Votes, score;
+DUMP result;
+
+e. Group Movie relation by votes.
+grouped = GROUP movie BY Votes;
+DUMP grouped;
